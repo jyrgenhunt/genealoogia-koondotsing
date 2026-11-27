@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: genealoogia-koondotsing
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python koondotsing.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: KOFI_URL
+        sync: false
