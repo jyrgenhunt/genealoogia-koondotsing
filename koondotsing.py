@@ -24,7 +24,8 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 SERVER_MODE = bool(os.environ.get("PORT"))
 PORT = int(os.environ.get("PORT") or 8765)
 HOST = "0.0.0.0" if SERVER_MODE else "127.0.0.1"
-KOFI_URL = os.environ.get("KOFI_URL", "")          # nt https://ko-fi.com/sinunimi – tühi = nuppu ei näidata
+KOFI_URL = os.environ.get("KOFI_URL", "")
+GOATCOUNTER = os.environ.get("GOATCOUNTER", "")      # nt jyrgenhunt -> https://jyrgenhunt.goatcounter.com          # nt https://ko-fi.com/sinunimi – tühi = nuppu ei näidata
 CACHE_TTL = int(os.environ.get("CACHE_TTL", 6 * 3600))   # sama otsingu tulemus hoitakse 6 h
 RATE_LIMIT = int(os.environ.get("RATE_LIMIT", 15))        # otsinguid minutis ühelt IP-lt
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Genealoogia-koondotsing/3.0 (isiklik sugupuu-uurimine)"
@@ -995,14 +996,19 @@ def rate_ok(ip):
 
 
 def page_html():
+    html = PAGE
+    if GOATCOUNTER:
+        gc = re.sub(r"[^a-z0-9-]", "", GOATCOUNTER.lower())
+        html = html.replace("</body></html>", '<script data-goatcounter="https://%s.goatcounter.com/count" '
+                            'async src="//gc.zgo.at/count.js"></script></body></html>' % gc)
     if not KOFI_URL:
-        return PAGE
+        return html
     btn = ('<a id="kofi" href="%s" target="_blank" rel="noopener" style="position:fixed;right:16px;bottom:16px;'
            'background:#7a4b2a;color:#fff;padding:10px 16px;border-radius:99px;text-decoration:none;font-size:14px;'
            'box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:9">☕ Toeta koondotsingut</a>') % KOFI_URL.replace('"', "")
     note = ('<p>Koondotsing on tasuta. Kui see on sind aidanud, võid serveri ülalpidamist toetada: '
             '<a target=_blank href="%s">Ko-fi</a>.</p>') % KOFI_URL.replace('"', "")
-    return PAGE.replace("</body></html>", btn + "</body></html>").replace(
+    return html.replace("</body></html>", btn + "</body></html>").replace(
         "<details open><summary", note + "<details open><summary", 1)
 
 

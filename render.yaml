@@ -12,3 +12,5 @@ services:
         value: "3.12.7"
       - key: KOFI_URL
         sync: false
+      - key: GOATCOUNTER
+        value: jyrgenhunt
